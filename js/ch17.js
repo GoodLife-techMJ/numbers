@@ -1,0 +1,26 @@
+// 民數記第十七章：三幕。十二根杖 → 開了花 → 誰能挨近
+import { Actor, age, bg, carry, petals, play, tally, tween } from './kit.js';
+import { faceEveryone, israelites, tremble, walkTo, weep } from './troupe.js';
+import { arrive, camp, cast, chieftain, CLOSE, cut, dark, heavenly, holyPlace, later, LIFT, pickUp, sparkle, turnSky, vision, WIDE } from './camp.js';
+import { tell } from './tell.js';
+
+// ═════════ 一　十二根杖 ═════════
+async function twelveRods() {
+  camp('dusk', { sanctuary: 13, mood: 'rest' }); const moses = cast('摩西', 5.4), heads = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((tribe, index) => { const head = chieftain(tribe, 7.4 + (index % 6) * 1.35, { z: -1 - Math.floor(index / 6) * 1.1, flag: false }); head.rod = carry('rod:bare', head, 0.46, 0, { scale: 0.62, sink: 0 }); return head; }), aaron = cast('亞倫', 16.4, { flip: true }); aaron.rod = carry('rod:bare', aaron, 0.46, 0, { scale: 0.62, sink: 0 }); heavenly(12); await arrive(1, { x: -2, to: 2.4, text: '走到摩西身邊', focus: 10.4, up: LIFT });
+  await tell(1, 5, { '1耶和華': () => moses.face('up'), '2每支派一根': () => { heads.forEach((head, index) => later(index * 0.12, () => { sparkle(head, '#ffe2a0', 6, 1.8); play('star'); })); }, '2寫在': () => vision([['scroll:x', 0, 1.5]], 10.4).show(), '3亞倫的名字': () => { aaron.named(); sparkle(aaron, '#ffd070', 16, 1.8); }, '4法櫃前': () => play('light'), '5發芽': () => { vision([['rod:bud', 0, 0.9]], 10.4).show(); play('rise'); }, '5止息': () => play('chime') });
+  await pickUp('rod:bare', [[7.6, 1.2], [9.6, 2.4], [11.6, 1.2], [13.4, 2.4], [15.2, 1.4]], '幫摩西收齊各支派的杖', { scale: 0.7, onGet: index => { [index * 2, index * 2 + 1, index === 4 ? 10 : -1, index === 4 ? 11 : -1].forEach(which => { const head = heads[which]; if (head?.rod) { head.rod.drop(); head.rod = null; } }); if (index === 4) { aaron.rod.drop(); } play('clang'); }, focus: 12, shot: WIDE }); await tell(6, 6, { '6十二根': () => { bg(tally('杖', 0, 12, '根', 1.4)); play('step'); }, '6亞倫的杖': () => { age(); sparkle(aaron); } }, { last: 1.4 }); await dark();
+  const holy = holyPlace({ behind: true }), keeper = cast('摩西', 7); for (let index = 0; index < 13; index++) new Actor('rod:bare', 9.2 + index * 0.3, -3.5, { scale: 0.56, sink: 0, shadow: false }); await cut({ x: 5, focus: 11, up: [2.6, 2.2], turn: 'up' }); await tell(7, 7, { '7杖存在': () => { bg(walkTo(keeper, 9, -2)); play('step'); }, '7面前': () => { keeper.face('bow'); play('light'); bg(tween(4, t => holy.lit.k = 1 - t * 0.6)); } }, { last: 2.6 }); await dark(1.6);
+}
+// ═════════ 二　開了花 ═════════
+async function itBlossomed() {
+  const holy = holyPlace({ behind: true, lamps: true }), moses = cast('摩西', 5.8); for (let index = 0; index < 13; index++) if (index !== 6) new Actor('rod:bare', 9.2 + index * 0.3, -3.5, { scale: 0.56, sink: 0, shadow: false }); const rod = new Actor('rod:bare', 11, -3.1, { scale: 1, sink: 0, shadow: false }); holy.incense.remove(); await arrive(2, { x: 1.4, to: 5, text: '第二天，走進帳幕', focus: 10.4, shot: CLOSE, up: [2.6, 2.2], turn: 'up' });
+  await tell(8, 8, { '8摩西進': () => { bg(walkTo(moses, 8.4, -1.6)); play('step'); }, '8誰知': () => { play('breath'); moses.face('up'); }, '8發了芽': () => { rod.setArt('rod:bud'); bg(rod.birth(0.8)); sparkle(rod, '#b8f0a0', 26, 1.6); play('light'); }, '8花苞': () => { sparkle(rod, '#f8d0dc', 20, 2.4); play('star'); }, '8開了花': () => { rod.setArt('rod:bloom'); sparkle(rod, '#ffe8f0', 40, 2); petals(24, 11, 5, ['#f8d0dc', '#fff6f8', '#ffe9b0']); play('harp'); play('rise'); }, '8熟杏': () => { sparkle(rod, '#ffd070', 20, 1.6); play('chime'); } }, { last: 3 }); await dark();
+  camp('morning', { sanctuary: 13, mood: 'light' }); const teacher = cast('摩西', 8.4, { face: 'down' }), heads = [0, 2, 5, 8, 10].map((tribe, index) => chieftain(tribe, 10.8 + index * 1.4, { flag: false, face: 'side', flip: true })), staff = carry('rod:bloom', teacher, 0.7, 0.2, { scale: 0.8, sink: 0 }); teacher.staff.drop(); heavenly(12, { rest: 0.4 }); await cut({ x: 4, focus: 10.6, up: LIFT });
+  await tell(9, 11, { '9以色列眾人': () => { teacher.named(); sparkle(staff, '#f8d0dc', 30, 1.6); play('chime'); }, '9自己的杖': () => heads.forEach((head, index) => later(index * 0.14, () => { carry('rod:bare', head, 0.46, 0, { scale: 0.62, sink: 0 }); play('step'); })), '10法櫃前': () => { bg(walkTo(teacher, 12.6, -3)); play('light'); }, '10止息': () => play('harp'), '11這樣行': () => { teacher.face('up'); play('chime'); } }, { last: 2 }); await dark();
+}
+// ═════════ 三　誰能挨近 ═════════
+async function whoCanDrawNear() {
+  const place = camp('dusk', { sanctuary: 13, mood: 'grief' }), crowd = israelites(9, 2.6, { spacing: 0.95 }), moses = cast('摩西', 12.4, { flip: true }); faceEveryone(crowd, 'side'); await arrive(3, { x: -3, to: 1.4, text: '走進百姓中間', focus: 8.6, up: LIFT });
+  await tell(12, 13, { '12死啦': () => { tremble(crowd, 0.08); crowd.forEach(person => person.face('glum')); play('low'); }, '12都滅亡': () => { crowd.slice(0, 4).forEach(person => weep(person)); play('low'); }, '13挨近': () => { crowd.forEach(person => person.face('up')); sparkle({ x: 13, y: 3, z: -5 }, '#ffe2a0', 30); play('light'); turnSky('night', 4); bg(place.column.morph(1, 4)); }, '13死亡嗎': () => { crowd.forEach(person => person.face('bow')); play('breath'); } }, { last: 3.4 }); await dark(1.8);
+}
+export const SCENES = [twelveRods, itBlossomed, whoCanDrawNear];

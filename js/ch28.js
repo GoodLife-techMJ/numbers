@@ -1,0 +1,31 @@
+// 民數記第二十八章：四幕。早晨和黃昏 → 安息日和月朔 → 逾越節 → 莊稼初熟
+import { Actor, age, Beast, bg, carry, fire, glow, groundAt, people, petals, play, tally, work } from './kit.js';
+import { altar, arrive, camp, cast, cut, dark, heavenly, later, LIFT, pickUp, turnSky, vision, wait, wilderness } from './camp.js';
+import { tell } from './tell.js';
+
+// 壇前擺出這一天要獻的牲畜：只站著，不畫宰殺
+export function atTheAltar(sky, animals, { mood = 'rest', burning = 0.5, sanctuary = 13 } = {}) { const place = camp(sky, { sanctuary, mood }), block = altar(8, -3.2, { burning }), priest = cast('大祭司', 10.8, { face: 'side', flip: true }), herd = animals.map((kind, index) => new Beast(kind, 3 + (index % 5) * 1.3, 0.1 - Math.floor(index / 5) * 0.8, { s: { ox: 0.72, ram: 0.9, sheep: 0.68, goat: 0.8 }[kind] })); return { place, block, priest, herd }; }
+const jumpAll = herd => herd.forEach((animal, index) => later(index * 0.1, () => animal.jump()));
+// ═════════ 一　早晨和黃昏 ═════════
+async function morningAndEvening() {
+  const { block, priest, herd } = atTheAltar('morning', ['sheep', 'sheep'], { mood: 'light' }), moses = cast('摩西', 13.4, { flip: true }); heavenly(12, { rest: 0.4 }); await arrive(1, { x: -2, to: 1.8, text: '清早，走到壇前', focus: 8.6, up: LIFT });
+  await tell(1, 5, { '1耶和華': () => moses.face('up'), '2按日期': () => play('chime'), '3公羊羔': () => jumpAll(herd), '4早晨': () => { bg(block.burn(1)); herd[0].jump(); play('light'); }, '4黃昏': () => { turnSky('dusk', 2.6); herd[1].jump(); play('harp'); }, '5細麵': () => vision([['sack:2', -1.4, 1], ['jar', 1.4, 1]], 8.6).show() }); await tell(6, 8, { '6西奈山': () => { vision([['mount:1', 0, 0.2]], 8.6).show(); play('light'); }, '7奠祭': () => { play('splash'); priest.face('up'); }, '8晚上': () => { turnSky('night', 3); bg(block.burn(1.1)); play('fire'); }, '8馨香': () => play('breath') }, { last: 2.2 }); await dark();
+}
+// ═════════ 二　安息日和月朔 ═════════
+async function sabbathAndNewMoon() {
+  const sabbath = atTheAltar('noon', ['sheep', 'sheep']), resting = people([['man', 15.4, -0.8, 'ochre'], ['woman', 16.6, -1, 'rose'], ['boy', 17.6, -0.6, 'sky', 0.68]], { sp: 2 }); resting.forEach(person => person.face('sit')); await arrive(2, { x: -1, to: 2.4, text: '安息日，營裡很安靜', focus: 9.4, up: LIFT }); await tell(9, 10, { '9安息日': () => { bg(tally('第', 6, 7, '日', 1)); play('harp'); }, '9公羊羔': () => jumpAll(sabbath.herd), '10燔祭': () => { age(); bg(sabbath.block.burn(1)); } }, { last: 1.6 }); await dark();
+  const newMoon = atTheAltar('night', ['ox', 'ox', 'ram', 'sheep', 'sheep', 'sheep', 'sheep', 'sheep', 'sheep', 'sheep'], { mood: 'night' }), horn = cast('以他瑪', 12.4, { face: 'down' }); carry('silvertrumpet', horn, 0.62, 1.02, { scale: 0.52, sink: 0 }); await cut({ x: 1.6, focus: 8, up: LIFT }); const moon = vision([['moon', 0, 1]], 8, { colour: '#e8f0ff' });
+  await tell(11, 15, { '11月朔': () => { moon.show(); play('light'); horn.face('up'); play('flute'); }, '11七隻': () => jumpAll(newMoon.herd), '12公牛': () => { newMoon.herd[0].jump(); play('step'); }, '13馨香': () => bg(newMoon.block.burn(1)), '14奠酒': () => play('splash'), '14每月': () => bg(tally('月朔', 0, 12, '次', 2)), '15公山羊': () => { age(); play('chime'); } }, { hold: 0.35, last: 2 }); await dark();
+}
+// ═════════ 三　逾越節 ═════════
+async function passoverWeek() {
+  camp('dusk', { sanctuary: 26, mood: 'rest' }); const hearth = fire(8.6, -1, groundAt(8.6, -1), 0.9, 1), family = people([['elder', 6.4, -1.2, 'wool'], ['woman', 10.6, -1.2, 'rose'], ['boy', 11.8, -0.7, 'sky', 0.68], ['girl', 5.2, -0.7, 'sun', 0.7]], { sp: 2 }); family[0].face('side'); family[3].face('side'); family[1].face('side', true); family[2].face('side', true); glow(8.6, 2.4, 0.4, () => 1, { k: 24, dist: 13 }); await arrive(3, { x: -1, to: 2.8, text: '走到吃無酵餅的人家', focus: 8.4, up: LIFT });
+  await pickUp('bread', [[4.6, 2.6], [7.6, 1.6], [10.6, 2.6]], '幫忙擺上無酵餅', { scale: 0.9, onGet: () => play('pop'), focus: 8.6 }); await tell(16, 18, { '16逾越節': () => { play('chime'); play('harp'); }, '17無酵餅七日': () => bg(tally('無酵餅', 0, 7, '日', 1.8)), '18聖會': () => { age(); family.forEach(person => person.face('up')); play('rise'); }, '18勞碌': () => play('breath') }); await dark();
+  const { block, herd } = atTheAltar('morning', ['ox', 'ox', 'ram', 'sheep', 'sheep', 'sheep', 'sheep', 'sheep', 'sheep', 'sheep']); await cut({ x: 1.6, focus: 8, up: LIFT }); await tell(19, 25, { '19當將': () => { jumpAll(herd); bg(block.burn(1)); }, '20素祭': () => play('chime'), '21七隻': () => play('sheep'), '22公山羊': () => play('chime'), '23早晨': () => play('light'), '24一連七日': () => { (async () => { for (let day = 1; day <= 7; day++) { bg(tally('第', day, day, '日', 0.1)); turnSky(day % 2 ? 'day' : 'dusk', 0.5); await wait(0.6); } })().catch(() => {}); }, '25聖會': () => { age(); turnSky('dusk', 3); play('harp'); } }, { hold: 0.35, last: 2 }); await dark();
+}
+// ═════════ 四　莊稼初熟 ═════════
+async function firstHarvest() {
+  wilderness('green', { mood: 'eden', n: 800, fl: 0.3, plants: [[-8, -5.4, 'olive'], [27, -5.6, 'fig']] }); for (let i = 0; i < 30; i++) new Actor('wheat:' + (1 + i % 4), 3 + (i % 15) * 1.1, -4.8 + Math.floor(i / 15) * 1.1, { sway: 0.06, shadow: false }); const reapers = people([['man', 5.4, -1.2, 'ochre'], ['woman', 9.8, -1, 'teal'], ['youth', 13.6, -1.3, 'moss']], { sp: 2 }); reapers.forEach(person => work(person, 'glum', 2.2)); await arrive(4, { x: -2, to: 1.8, text: '七七節，走進初熟的田', focus: 8.4, up: [3, 2.6] }); await pickUp('sheaf', [[4.2, 1.2], [7, 2.6], [9.8, 1.4], [12.4, 2.6]], '收起初熟的禾捆', { onGet: () => play('step'), focus: 9 });
+  await tell(26, 26, { '26初熟': () => { vision([['sheaf', -1.4, 1.2], ['bread', 1.4, 1.5]], 9).show(); play('harp'); petals(30, 9, 14, ['#ffe9b0', '#fff6dc', '#e8d070']); }, '26聖會': () => reapers.forEach(person => { person.rest = ['up', false]; person.look('up'); }) }, { last: 1.6 }); await dark(); const { block, herd } = atTheAltar('dusk', ['ox', 'ox', 'ram', 'sheep', 'sheep', 'sheep', 'sheep', 'sheep', 'sheep', 'sheep'], { mood: 'light' }); await cut({ x: 1.6, focus: 8, up: LIFT }); await tell(27, 31, { '27公牛犢': () => { jumpAll(herd); bg(block.burn(1)); }, '27馨香': () => play('breath'), '28素祭': () => play('chime'), '30贖罪': () => play('light'), '31沒有殘疾': () => { play('harp'); turnSky('night', 4); } }, { hold: 0.35, last: 2.4 }); await dark(1.8);
+}
+export const SCENES = [morningAndEvening, sabbathAndNewMoon, passoverWeek, firstHarvest];
